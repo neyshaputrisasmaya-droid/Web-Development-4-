@@ -5,6 +5,7 @@ const PORT = 8080;
 
 app.use(express.json());
 
+// Data dummy mahasiswa
 const mahasiswa = [
   {
     nim: "240031",
