@@ -1,59 +1,73 @@
 const express = require("express");
 const app = express();
 
+const { db } = require("./db");
+const { mahasiswa } = require("./db/schema");
+const { eq } = require("drizzle-orm");
+
 const PORT = 8080;
 
 app.use(express.json());
 
-// Data dummy mahasiswa
-const mahasiswa = [
-  {
-    nim: "240031",
-    nama: "Neysha Putri Sasmaya Noviar",
-    jurusan: "Informatika"
-  },
-  {
-    nim: "240032",
-    nama: "Susi Yana",
-    jurusan: "Sistem Informasi"
-  },
-  {
-    nim: "240033",
-    nama: "Sisil Andayani",
-    jurusan: "Data analis"
-  }
-];
-
 // GET /mahasiswa
-app.get("/mahasiswa", (req, res) => {
-  res.json(mahasiswa);
+app.get("/mahasiswa", async (req, res) => {
+  const data = await db.select().from(mahasiswa);
+
+  res.json(data);
 });
 
 // GET /mahasiswa/:nim
-app.get("/mahasiswa/:nim", (req, res) => {
+app.get("/mahasiswa/:nim", async (req, res) => {
 
-  const nim = req.params.nim;
+  const { nim } = req.params;
 
-  const dataMahasiswa = mahasiswa.find(
-    mhs => mhs.nim === nim
-  );
+  const data = await db
+    .select()
+    .from(mahasiswa)
+    .where(eq(mahasiswa.nim, nim));
 
-  if (!dataMahasiswa) {
+  if (data.length === 0) {
     return res.status(404).json({
-      message: "Mahasiswa tidak ditemukan"
+      message: "Mahasiswa tidak ditemukan",
     });
   }
 
-  res.json(dataMahasiswa);
+  res.json(data[0]);
+
 });
 
 // POST /mahasiswa
-app.post("/mahasiswa", (req, res) => {
+app.post("/mahasiswa", async (req, res) => {
 
-  const { nama, nim } = req.body;
+  const { nama, nim, jurusan, umur } = req.body;
 
-  res.json({
-    message: `Berhasil menambahkan mahasiswa baru bernama ${nama}`
+  if (!nama || nama.trim().length < 3) {
+    return res.status(400).json({
+      message: "Nama minimal 3 karakter"
+    });
+  }
+
+  if (!nim || !/^\d+$/.test(nim)) {
+    return res.status(400).json({
+      message: "NIM harus berupa angka"
+    });
+  }
+
+  if (umur === undefined || isNaN(umur) || Number(umur) < 15) {
+    return res.status(400).json({
+      message: "Umur minimal 15 tahun"
+    });
+  }
+
+  await db.insert(mahasiswa).values({
+    nama,
+    nim,
+    jurusan,
+    umur
+  });
+
+  res.status(201).json({
+    message: "Mahasiswa berhasil ditambahkan"
   });
 
 });
