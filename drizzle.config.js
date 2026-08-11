@@ -1,7 +1,7 @@
 require("dotenv").config();
 
 module.exports = {
-  schema: "./db/schema.js",
+  schema: "./src/models/schema.js",
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {
