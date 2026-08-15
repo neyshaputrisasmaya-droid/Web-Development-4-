@@ -1,0 +1,29 @@
+services:
+  postgres-db:
+    image: postgres:16-alpine
+    container_name: pertemuan4_db_container
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: db_perpustakaan_upnvj
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web-app:
+    build: .
+    container_name: pertemuan4_app_container
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://postgres:password123@postgres-db:5432/db_perpustakaan_upnvj
+      JWT_SECRET: super_secret_key_ksm_multimedia_2026
+    depends_on:
+      - postgres-db
+
+volumes:
+  pgdata:
